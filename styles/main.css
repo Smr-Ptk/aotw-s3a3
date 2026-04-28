@@ -1,0 +1,90 @@
+/* ── Custom properties ──────────────────────────────────────────────────────── */
+:root {
+  --paper: #F4EDDC;
+}
+
+/* ── Reset ──────────────────────────────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+/* ── Page ───────────────────────────────────────────────────────────────────── */
+body {
+  margin: 0;
+  overflow: hidden;   /* prevent scroll — canvas is always sized to viewport */
+  background: var(--paper);
+  font-family: 'Spectral', serif;
+}
+
+/* ── Canvas container ───────────────────────────────────────────────────────── */
+main {
+  display: flex;
+  flex-direction: column;   /* canvas on top, controls strip below */
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+
+canvas {
+  display: block;
+  cursor: crosshair;   /* signals interactivity — Phase 5 hover */
+}
+
+/* ── Controls strip ─────────────────────────────────────────────────────────── */
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  margin-top: 1rem;
+  padding-bottom: 1rem;
+}
+
+/* ── Re-paint button ────────────────────────────────────────────────────────── */
+.btn-repaint {
+  font-family: 'Spectral', serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding: 0.55rem 1.4rem;
+  background: transparent;
+  color: #3A2A1F;
+  border: 1px solid #3A2A1F;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: all 180ms ease;
+}
+
+.btn-repaint:hover {
+  background: #3A2A1F;
+  color: var(--paper);
+}
+
+.btn-repaint:active {
+  transform: translateY(1px);
+}
+
+.btn-repaint:focus-visible {
+  outline: 2px solid #8B5A2B;
+  outline-offset: 3px;
+}
+
+/* ── Edition label ──────────────────────────────────────────────────────────── */
+.edition {
+  font-family: 'Spectral', serif;
+  font-size: 0.85rem;
+  font-style: italic;
+  color: #6B5440;
+  letter-spacing: 0.05em;
+  transition: color 180ms ease, opacity 180ms ease;
+}
+
+/* :has() — edition brightens when the sibling button is hovered */
+main:has(.btn-repaint:hover) .edition {
+  color: #3A2A1F;
+}
+
+/* :not() — edition fades slightly when the controls strip is not being hovered */
+.controls:not(:hover) .edition {
+  opacity: 0.7;
+}
