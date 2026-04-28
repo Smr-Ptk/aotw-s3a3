@@ -69,7 +69,8 @@ let hoveredFeature = null;   // the GeoJSON feature currently under the cursor, 
 let bloomBuffer;              // transparent p5.Graphics overlay — painted only on hover
 
 // Phase 6 — seed + edition
-let currentSeed = '';        // 6-char hex edition identifier, set fresh on each repaint
+let currentSeed  = '';           // 6-char hex edition identifier, set fresh on each repaint
+let paletteOrder = [0,1,2,3,4,5]; // shuffled permutation of PALETTE indices; changes per repaint
 
 
 // ── preload ───────────────────────────────────────────────────────────────────
@@ -262,15 +263,26 @@ function hashSeed(str) {
 }
 
 
+// ── shufflePalette ────────────────────────────────────────────────────────────
+// Fisher-Yates shuffle of paletteOrder using p5's seeded random().
+// Must be called AFTER randomSeed() and BEFORE renderFullMap() so the shuffle
+// is part of the deterministic sequence — same seed → same color layout.
+function shufflePalette() {
+  paletteOrder = [0, 1, 2, 3, 4, 5];
+  for (let i = paletteOrder.length - 1; i > 0; i--) {
+    let j = Math.floor(random(i + 1));                   // seeded random integer in [0, i]
+    [paletteOrder[i], paletteOrder[j]] = [paletteOrder[j], paletteOrder[i]];
+  }
+}
+
+
 // ── repaint ───────────────────────────────────────────────────────────────────
-// Generates a new edition: fresh seed → re-seeded RNG → full map re-render.
-// Called once from setup() and then on every button click.
-// Because randomSeed() is set before renderFullMap(), every deformPolygon() and
-// random() call during the render draws from the same deterministic sequence for
-// this edition — meaning the same seed always produces the same map.
+// Generates a new edition: fresh seed → re-seeded RNG → shuffled palette →
+// full map re-render.  Called once from setup() and on every button click.
 function repaint() {
   currentSeed = generateSeed();
   randomSeed(hashSeed(currentSeed));      // re-seed p5's RNG before any drawing
+  shufflePalette();                       // reassign which palette color each state gets
 
   renderFullMap(mapBuffer);               // re-render paper + ocean + all 37 states
 
@@ -492,7 +504,9 @@ function stateColorIndex(name) {
   for (let i = 0; i < name.length; i++) {
     h = Math.imul(h, 33) ^ name.charCodeAt(i);   // djb2: h = h * 33 XOR char
   }
-  return (h >>> 0) % PALETTE.length;
+  // paletteOrder is reshuffled on every repaint, so the same state name maps to
+  // a different PALETTE entry each edition while still being deterministic per seed.
+  return paletteOrder[(h >>> 0) % PALETTE.length];
 }
 
 
